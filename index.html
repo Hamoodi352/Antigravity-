@@ -2,89 +2,41 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>محاكي الفلاش</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مُوجّه سداد الديون</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      padding: 24px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      text-align: center;
-      transition: background 0.15s ease, color 0.15s ease;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
     }
-    body.torch-on {
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .note {
-      max-width: 420px;
-      font-size: 13px;
-      opacity: 0.8;
-      line-height: 1.6;
-    }
-    .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    button {
-      padding: 14px 24px;
-      border: 0;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .toggle { background: #16a34a; color: #fff; }
-    .strobe { background: #2563eb; color: #fff; }
-  </style>
-</head>
-<body>
-  <h1 id="status">الفلاش مطفأ</h1>
-  <div class="note">
-    ملاحظة: متصفح الآيفون لا يفتح فلاش الكاميرا الخلفي من الويب، لذلك هذا الوضع يضيء الشاشة بالكامل كبديل بصري.
-  </div>
-  <div class="btns">
-    <button class="toggle" onclick="toggleTorch()">تشغيل / إطفاء</button>
-    <button class="strobe" onclick="toggleStrobe()">وميض (Strobe)</button>
-  </div>
-
-  <script>
-    let on = false;
-    let timer = null;
-
-    function setTorch(state) {
-      on = state;
-      document.body.classList.toggle('torch-on', on);
-      document.getElementById('status').textContent = on ? 'الإضاءة شغالة' : 'الفلاش مطفأ';
-    }
-
-    function toggleTorch() {
-      stopStrobe();
-      setTorch(!on);
-    }
-
-    function toggleStrobe() {
-      if (timer) {
-        stopStrobe();
-        setTorch(false);
-        return;
-      }
-      timer = setInterval(() => setTorch(!on), 220);
-      document.getElementById('status').textContent = 'وضع الوميض شغال';
-    }
-
-    function stopStrobe() {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-    }
-  </script>
-</body>
-</html>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 560px; margin: 0 auto; padding-bottom: 60px; }
+    h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--bg); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; }
+    .val-income { color: var(--success); }
+    .val-reserved { color: var(--warning); }
+    .val-safe { color: var(--primary); }
+    .advice { background: rgba(59, 130, 246, 0.14); border-right: 3px solid var(--primary); padding: 10px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+    .section-title { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--card-light); background: var(--bg); color: var(--text); font-size: 0.95rem; margin-bottom: 10px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-secondary { background: var(--card-light); color: var(--text); margin-top: 6px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: var(--card); color: var(--muted); padding:
