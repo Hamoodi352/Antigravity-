@@ -1,42 +1,550 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مُوجّه سداد الديون</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 560px; margin: 0 auto; padding-bottom: 60px; }
-    h1 { font-size: 1.35rem; margin-bottom: 4px; }
-    .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
-    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: var(--bg); border-radius: 10px; padding: 10px 6px; text-align: center; }
-    .stat-label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; }
-    .stat-val { font-size: 1.05rem; font-weight: 700; }
-    .val-income { color: var(--success); }
-    .val-reserved { color: var(--warning); }
-    .val-safe { color: var(--primary); }
-    .advice { background: rgba(59, 130, 246, 0.14); border-right: 3px solid var(--primary); padding: 10px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
-    .section-title { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--card-light); background: var(--bg); color: var(--text); font-size: 0.95rem; margin-bottom: 10px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button { width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-success { background: var(--success); color: white; }
-    .btn-secondary { background: var(--card-light); color: var(--text); margin-top: 6px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { background: var(--card); color: var(--muted); padding:
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ميزانيتي - إدارة الديون</title>
+<style>
+:root{
+--bg:#0b1220;--panel:#142137;--panel2:#192943;
+--line:#293b55;--text:#eef4ff;--muted:#9aabc4;
+--green:#37c98b;--red:#ff6b75;--amber:#f4bd58;--blue:#70a7ff;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,Tahoma,sans-serif;
+}
+.app{max-width:1100px;margin:auto;padding:18px 14px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+h1{font-size:22px;margin:0}
+h2{font-size:18px}
+h3{font-size:15px}
+p{color:var(--muted);font-size:13px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.btn{
+border:1px solid var(--line);background:var(--panel2);
+color:white;padding:10px 13px;border-radius:11px;font-weight:bold
+}
+.primary{background:var(--green);color:#062217;border:0}
+.danger{color:var(--red)}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:17px}
+.tab{white-space:nowrap}
+.tab.active{background:#1c493c;color:#8ff0c3}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card,.panel{
+background:var(--panel);border:1px solid var(--line);
+border-radius:16px;padding:15px;margin-bottom:12px
+}
+.label{font-size:12px;color:var(--muted)}
+.number{font-size:23px;font-weight:bold;margin-top:9px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.amber{color:var(--amber)}
+.blue{color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.item{
+background:#101b2c;border:1px solid var(--line);
+border-radius:13px;padding:12px;margin-bottom:9px;
+display:flex;justify-content:space-between;gap:8px;align-items:center
+}
+.item strong{font-size:14px}
+.item small{display:block;color:var(--muted);margin-top:6px}
+.item-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.small{padding:6px 8px;font-size:11px}
+.bar{height:8px;background:#293b55;border-radius:20px;overflow:hidden;margin-top:9px}
+.bar span{height:100%;display:block;background:var(--green)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted)}
+input,select{
+background:#0b1525;color:white;border:1px solid var(--line);
+padding:12px;border-radius:10px;width:100%;min-width:0
+}
+.modal{
+position:fixed;inset:0;background:#000b;display:none;
+align-items:center;justify-content:center;padding:12px;z-index:5
+}
+.modal.show{display:flex}
+.dialog{
+background:var(--panel);border:1px solid var(--line);
+padding:18px;border-radius:18px;width:100%;max-width:550px;
+max-height:90vh;overflow:auto
+}
+.actions{display:flex;gap:8px;margin-top:15px}
+.actions button{flex:1}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.row{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
+.notice{padding:12px;background:#332b1d;color:#f6d99e;border-radius:12px;font-size:12px;line-height:1.7}
+@media(max-width:700px){
+.cards{grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:1fr}
+.number{font-size:20px}
+}
+@media(max-width:420px){.form{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+<div>
+<h1>💰 ميزانيتي</h1>
+<p>إدارة الديون والسيولة اليومية</p>
+</div>
+<button class="btn primary" onclick="openTx('income')">+ دخل اليوم</button>
+</header>
+
+<nav class="tabs">
+<button class="btn tab active" onclick="page('home',this)">الرئيسية</button>
+<button class="btn tab" onclick="page('debts',this)">الديون</button>
+<button class="btn tab" onclick="page('money',this)">الدخل والمصروف</button>
+<button class="btn tab" onclick="page('schedule',this)">الجدولة</button>
+<button class="btn tab" onclick="page('reports',this)">التقارير</button>
+</nav>
+
+<section id="home" class="page active">
+<h2>ملخص وضعك المالي</h2>
+<div class="cards" id="homeCards"></div>
+
+<div class="grid">
+<div class="panel">
+<h3>💡 توصية اليوم</h3>
+<div id="advice"></div>
+</div>
+<div class="panel">
+<h3>توزيع الرصيد</h3>
+<div id="balanceInfo"></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>أقرب الالتزامات</h3>
+<div id="upcoming"></div>
+</div>
+<div class="panel">
+<h3>آخر الحركات</h3>
+<div id="recent"></div>
+</div>
+</section>
+
+<section id="debts" class="page">
+<div class="row">
+<h2>الديون والالتزامات</h2>
+<button class="btn primary" onclick="openDebt()">+ إضافة التزام</button>
+</div>
+<div class="cards" id="debtCards"></div>
+<div id="debtList"></div>
+</section>
+
+<section id="money" class="page">
+<div class="row">
+<h2>الدخل والمصروف</h2>
+<div>
+<button class="btn primary" onclick="openTx('income')">+ دخل</button>
+<button class="btn" onclick="openTx('expense')">- مصروف</button>
+</div>
+</div>
+<div class="cards" id="moneyCards"></div>
+<div id="txList"></div>
+</section>
+
+<section id="schedule" class="page">
+<h2>الجدولة المالية</h2>
+<input type="month" id="scheduleMonth" onchange="renderSchedule()">
+<div class="cards" id="scheduleCards" style="margin-top:12px"></div>
+<div id="scheduleList"></div>
+</section>
+
+<section id="reports" class="page">
+<h2>التقارير والإعدادات</h2>
+<div class="cards" id="reportCards"></div>
+
+<div class="panel">
+<h3>إعدادات التخطيط</h3>
+<div class="field">
+<label>الاحتياطي المحمي (شيكل)</label>
+<input type="number" id="reserve">
+</div>
+<div class="field" style="margin-top:10px">
+<label>أيام الالتزامات القادمة</label>
+<input type="number" id="days" value="30">
+</div>
+<div class="field" style="margin-top:10px">
+<label>رصيد البداية</label>
+<input type="number" id="opening">
+</div>
+<button class="btn primary" style="margin-top:12px;width:100%" onclick="saveSettings()">حفظ الإعدادات</button>
+</div>
+
+<div class="panel">
+<h3>النسخ الاحتياطي</h3>
+<button class="btn" onclick="backup()">تنزيل نسخة احتياطية</button>
+<button class="btn" onclick="document.getElementById('restore').click()">استعادة نسخة</button>
+<input type="file" id="restore" hidden accept=".json" onchange="restore(this)">
+<button class="btn danger" onclick="resetData()">مسح البيانات</button>
+</div>
+</section>
+
+</div>
+
+<div class="modal" id="modal">
+<div class="dialog">
+<div class="row">
+<h3 id="modalTitle"></h3>
+<button class="btn" onclick="closeModal()">✕</button>
+</div>
+<form id="form">
+<div class="form" id="fields"></div>
+<div class="actions">
+<button class="btn primary" type="submit">حفظ</button>
+<button class="btn" type="button" onclick="closeModal()">إلغاء</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+const KEY="mizani_app_v1";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const month=()=>today().slice(0,7);
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const money=n=>(Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:2})+" ₪";
+
+let data=load();
+let handler=null;
+
+function load(){
+try{
+return {...{
+opening:0,transactions:[],debts:[],
+settings:{reserve:0,days:30}
+},...JSON.parse(localStorage.getItem(KEY)||"{}")};
+}catch(e){
+return {opening:0,transactions:[],debts:[],settings:{reserve:0,days:30}};
+}
+}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}
+
+function balance(){
+return Number(data.opening)+data.transactions.reduce((s,t)=>{
+return s+(t.type==="income"?Number(t.amount):-Number(t.amount));
+},0);
+}
+
+function paid(d){
+return data.transactions.filter(t=>t.type==="payment"&&t.debtId===d.id)
+.reduce((s,t)=>s+Number(t.amount),0);
+}
+
+function remaining(d){
+return Math.max(0,Number(d.amount)-paid(d));
+}
+
+function debtTotal(){
+return data.debts.reduce((s,d)=>s+remaining(d),0);
+}
+
+function dateDiff(date){
+return Math.ceil((new Date(date+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000);
+}
+
+function dueAmount(days){
+return data.debts.filter(d=>remaining(d)>0&&d.date&&
+dateDiff(d.date)>=0&&dateDiff(d.date)<=days)
+.reduce((s,d)=>s+remaining(d),0);
+}
+
+function safeSpend(){
+return Math.max(0,balance()-dueAmount(data.settings.days)-data.settings.reserve);
+}
+
+function sum(type,m=""){
+return data.transactions.filter(t=>t.type===type&&(!m||t.date.startsWith(m)))
+.reduce((s,t)=>s+Number(t.amount),0);
+}
+
+function page(name,button){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+$(name).classList.add("active");
+button.classList.add("active");
+render();
+}
+
+function metric(title,value,color=""){
+return `<div class="card"><div class="label">${title}</div><div class="number ${color}">${value}</div></div>`;
+}
+
+function render(){
+renderHome();
+renderDebts();
+renderMoney();
+renderSchedule();
+renderReports();
+}
+
+function renderHome(){
+let b=balance(),due=dueAmount(data.settings.days),safe=safeSpend();
+$("homeCards").innerHTML=
+metric("الرصيد الحالي",money(b),b>=0?"green":"red")+
+metric("الأقساط القادمة",money(due),"amber")+
+metric("الديون المتبقية",money(debtTotal()),"red")+
+metric("المتاح للصرف",money(safe),"green");
+
+let overdue=data.debts.filter(d=>remaining(d)>0&&d.date&&dateDiff(d.date)<0).length;
+$("advice").innerHTML=overdue?
+`⚠️ عندك ${overdue} التزامات متأخرة. راجعها قبل الصرف.`:
+safe<=0?
+"رصيدك لا يغطي الالتزامات والاحتياطي. أوقف المصاريف غير الضرورية.":
+`المتاح التقديري للصرف ${money(safe)}. هذا المبلغ للفترة المحسوبة وليس ميزانية يوم واحد.`;
+
+$("balanceInfo").innerHTML=`
+<div class="row"><span>الرصيد</span><b>${money(b)}</b></div>
+<div class="row"><span>الالتزامات</span><b class="amber">${money(due)}</b></div>
+<div class="row"><span>الاحتياطي</span><b>${money(data.settings.reserve)}</b></div>
+<div class="row"><span>المتاح</span><b class="green">${money(safe)}</b></div>`;
+
+let upcoming=data.debts.filter(d=>remaining(d)>0&&d.date)
+.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+$("upcoming").innerHTML=upcoming.length?upcoming.map(d=>debtCard(d,false)).join(""):"لا توجد التزامات قادمة.";
+
+let recent=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+$("recent").innerHTML=recent.length?recent.map(txCard).join(""):"لا توجد حركات مسجلة.";
+}
+
+function debtCard(d,actions=true){
+let r=remaining(d),p=paid(d),pct=d.amount?p/d.amount*100:0;
+return `<div class="item">
+<div style="flex:1">
+<strong>${escapeHTML(d.name)}</strong>
+<small>${escapeHTML(d.person||"")} · ${d.date||"بدون موعد"}</small>
+<div class="bar"><span style="width:${Math.min(100,pct)}%"></span></div>
+<small>مدفوع ${money(p)} · المتبقي ${money(r)}</small>
+</div>
+<div style="text-align:left">
+<b>${money(r)}</b>
+${actions?`<div class="item-actions">
+<button class="btn small primary" onclick="payDebt('${d.id}')">سداد</button>
+<button class="btn small" onclick="editDebt('${d.id}')">تعديل</button>
+<button class="btn small danger" onclick="deleteDebt('${d.id}')">حذف</button>
+</div>`:""}
+</div></div>`;
+}
+
+function renderDebts(){
+let paidAll=data.transactions.filter(t=>t.type==="payment").reduce((s,t)=>s+Number(t.amount),0);
+$("debtCards").innerHTML=
+metric("إجمالي المتبقي",money(debtTotal()),"red")+
+metric("المسدّد",money(paidAll),"green")+
+metric("عدد الالتزامات",data.debts.length);
+$("debtList").innerHTML=data.debts.length?data.debts.map(d=>debtCard(d)).join(""):"لا توجد ديون.";
+}
+
+function txCard(t){
+return `<div class="item">
+<div><strong>${escapeHTML(t.name)}</strong>
+<small>${t.date} · ${t.category||"سجل مالي"}</small></div>
+<div style="text-align:left">
+<b class="${t.type==="income"?"green":"red"}">${t.type==="income"?"+":"−"} ${money(t.amount)}</b>
+<div class="item-actions">
+<button class="btn small" onclick="editTx('${t.id}')">تعديل</button>
+<button class="btn small danger" onclick="deleteTx('${t.id}')">حذف</button>
+</div>
+</div></div>`;
+}
+
+function renderMoney(){
+let m=month();
+$("moneyCards").innerHTML=
+metric("دخل الشهر",money(sum("income",m)),"green")+
+metric("المصاريف",money(sum("expense",m)),"red")+
+metric("سداد الديون",money(sum("payment",m)),"blue");
+$("txList").innerHTML=data.transactions.length?
+[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(txCard).join(""):"لا توجد حركات.";
+}
+
+function renderSchedule(){
+let m=$("scheduleMonth").value||month();
+let list=data.debts.filter(d=>d.date&&d.date.startsWith(m));
+$("scheduleCards").innerHTML=
+metric("عدد الاستحقاقات",list.length)+
+metric("المتبقي",money(list.reduce((s,d)=>s+remaining(d),0)),"amber");
+$("scheduleList").innerHTML=list.length?list.sort((a,b)=>a.date.localeCompare(b.date)).map(d=>debtCard(d)).join(""):"لا توجد استحقاقات بهذا الشهر.";
+}
+
+function renderReports(){
+let m=month(),income=sum("income",m),out=sum("expense",m)+sum("payment",m);
+$("reportCards").innerHTML=
+metric("دخل الشهر",money(income),"green")+
+metric("خرج الشهر",money(out),"red")+
+metric("صافي الشهر",money(income-out),income>=out?"green":"red")+
+metric("إجمالي الدين",money(debtTotal()),"amber");
+$("reserve").value=data.settings.reserve;
+$("days").value=data.settings.days;
+$("opening").value=data.opening;
+}
+
+function escapeHTML(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function field(label,name,type="text",value="",full=false){
+return `<div class="field ${full?"full":""}">
+<label>${label}</label>
+<input name="${name}" type="${type}" value="${escapeHTML(value)}" required>
+</div>`;
+}
+
+function selectField(label,name,options,value){
+return `<div class="field"><label>${label}</label><select name="${name}">
+${options.map(o=>`<option value="${o[0]}" ${value===o[0]?"selected":""}>${o[1]}</option>`).join("")}
+</select></div>`;
+}
+
+function show(title,html,fn){
+$("modalTitle").textContent=title;
+$("fields").innerHTML=html;
+handler=fn;
+$("modal").classList.add("show");
+}
+
+function closeModal(){
+$("modal").classList.remove("show");
+handler=null;
+}
+
+function openDebt(d={}){
+show(d.id?"تعديل الالتزام":"إضافة التزام",
+field("اسم الدين أو الالتزام","name","text",d.name||"")+
+field("الشخص أو الجهة","person","text",d.person||"")+
+field("المبلغ الإجمالي","amount","number",d.amount||"")+
+field("موعد الاستحقاق","date","date",d.date||today())+
+selectField("الأولوية","priority",[
+["high","عالية"],["medium","متوسطة"],["low","منخفضة"]
+],d.priority||"high"),
+v=>{
+let amount=Number(v.amount);
+if(!v.name||amount<=0)return alert("أدخل اسماً ومبلغاً صحيحاً.");
+if(d.id)Object.assign(d,{...v,amount});
+else data.debts.push({...v,amount,id:id()});
+save();closeModal();
+});
+}
+
+function openTx(type,t={}){
+let payment=type==="payment";
+let options=data.debts.filter(d=>remaining(d)>0)
+.map(d=>[d.id,d.name+" - "+money(remaining(d))]);
+show(t.id?"تعديل الحركة":payment?"سداد التزام":type==="income"?"تسجيل دخل":"تسجيل مصروف",
+field("البيان","name","text",t.name||"")+
+field("المبلغ","amount","number",t.amount||"")+
+field("التاريخ","date","date",t.date||today())+
+(payment?
+selectField("الالتزام","debtId",options,t.debtId||options[0]?.[0]):
+selectField("التصنيف","category",type==="income"?
+[["دخل أساسي","دخل أساسي"],["دخل إضافي","دخل إضافي"],["أخرى","أخرى"]]:
+[["معيشة","معيشة"],["مواصلات","مواصلات"],["بيت","بيت"],["صحة","صحة"],["أخرى","أخرى"]],t.category||"معيشة")),
+v=>{
+let amount=Number(v.amount);
+if(!v.name||amount<=0)return alert("أدخل البيانات بشكل صحيح.");
+if(payment){
+let d=data.debts.find(x=>x.id===v.debtId);
+if(!d)return alert("اختر التزاماً.");
+if(amount>remaining(d)+(t.id?Number(t.amount):0))return alert("مبلغ السداد أكبر من المتبقي.");
+}
+let obj={...v,type,amount,id:t.id||id()};
+if(t.id)Object.assign(t,obj);
+else data.transactions.push(obj);
+save();closeModal();
+});
+}
+
+function payDebt(id){
+let d=data.debts.find(x=>x.id===id);
+if(d)openTx("payment",{name:"سداد "+d.name,debtId:id});
+}
+
+function editDebt(id){
+let d=data.debts.find(x=>x.id===id);
+if(d)openDebt(d);
+}
+
+function deleteDebt(id){
+if(!confirm("حذف هذا الالتزام؟"))return;
+data.debts=data.debts.filter(d=>d.id!==id);
+save();
+}
+
+function editTx(id){
+let t=data.transactions.find(x=>x.id===id);
+if(t)openTx(t.type,t);
+}
+
+function deleteTx(id){
+if(!confirm("حذف الحركة وتحديث الحسابات؟"))return;
+data.transactions=data.transactions.filter(t=>t.id!==id);
+save();
+}
+
+$("form").onsubmit=e=>{
+e.preventDefault();
+if(handler)handler(Object.fromEntries(new FormData(e.target)));
+};
+
+function saveSettings(){
+data.opening=Number($("opening").value)||0;
+data.settings.reserve=Math.max(0,Number($("reserve").value)||0);
+data.settings.days=Math.max(1,Math.min(365,Number($("days").value)||30));
+save();
+alert("تم حفظ الإعدادات.");
+}
+
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="mizani-backup.json";
+a.click();
+}
+
+function restore(input){
+let file=input.files[0];
+if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let x=JSON.parse(reader.result);
+if(!Array.isArray(x.debts)||!Array.isArray(x.transactions))throw 0;
+if(!confirm("استبدال البيانات الحالية؟"))return;
+data=x;save();alert("تمت الاستعادة.");
+}catch(e){alert("ملف غير صالح.");}
+};
+reader.readAsText(file);
+input.value="";
+}
+
+function resetData(){
+if(!confirm("هل أنت متأكد من مسح جميع البيانات؟"))return;
+data={opening:0,transactions:[],debts:[],settings:{reserve:0,days:30}};
+save();
+}
+
+$("scheduleMonth").value=month();
+render();
+</script>
+</body>
+</html>
