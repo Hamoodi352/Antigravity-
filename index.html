@@ -3,256 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة التكلفة والربح الصافي</title>
+  <title>محاكي الفلاش</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #16a34a;
-      --danger: #ef4444;
-      --border: #334155;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    h1 { font-size: 22px; margin: 0 0 16px; text-align: center; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
+    body.torch-on {
+      background: #ffffff;
+      color: #0f172a;
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
+    .note {
+      max-width: 420px;
+      font-size: 13px;
+      opacity: 0.8;
+      line-height: 1.6;
     }
-    .full { grid-column: 1 / -1; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat .k { font-size: 12px; color: var(--muted); }
-    .stat .v { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    .pos { color: #4ade80; }
-    .neg { color: #f87171; }
-    .btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     button {
-      flex: 1;
-      min-width: 110px;
-      padding: 11px 14px;
+      padding: 14px 24px;
       border: 0;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .save { background: var(--accent); color: #fff; }
-    .clear { background: #334155; color: #f8fafc; }
-    .del { background: transparent; color: #f87171; border: 1px solid #7f1d1d; padding: 4px 10px; min-width: auto; font-size: 12px; }
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .log-item:last-child { border-bottom: 0; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .toggle { background: #16a34a; color: #fff; }
+    .strobe { background: #2563eb; color: #fff; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>حاسبة التكلفة والربح الصافي</h1>
-
-    <div class="card">
-      <div class="grid">
-        <div class="full">
-          <label>اسم الدفعة أو المنتج (اختياري)</label>
-          <input id="batchName" type="text" placeholder="مثال: دفعة راس العبد / تمر بالشوكولاتة" />
-        </div>
-        <div>
-          <label>الكمية (وحدة)</label>
-          <input id="qty" type="number" min="0" step="1" value="100" />
-        </div>
-        <div>
-          <label>العملة</label>
-          <select id="currency">
-            <option value="₪">شيكل (₪)</option>
-            <option value="$">دولار ($)</option>
-            <option value="د.أ">دينار (د.أ)</option>
-          </select>
-        </div>
-        <div>
-          <label>تكلفة المواد الخام</label>
-          <input id="rawCost" type="number" min="0" step="0.01" value="0" />
-        </div>
-        <div>
-          <label>تكلفة التغليف والملصقات</label>
-          <input id="pkgCost" type="number" min="0" step="0.01" value="0" />
-        </div>
-        <div>
-          <label>تشغيل / نقل / مصاريف إضافية</label>
-          <input id="extraCost" type="number" min="0" step="0.01" value="0" />
-        </div>
-        <div>
-          <label>سعر بيع الوحدة</label>
-          <input id="unitPrice" type="number" min="0" step="0.01" value="0" />
-        </div>
-      </div>
-
-      <div class="btns">
-        <button class="save" onclick="saveBatch()">حفظ الدفعة في السجل</button>
-        <button class="clear" onclick="resetInputs()">تصفير الحقول</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="stats">
-        <div class="stat">
-          <div class="k">إجمالي التكلفة</div>
-          <div class="v" id="totalCost">0.00</div>
-        </div>
-        <div class="stat">
-          <div class="k">إجمالي المبيعات</div>
-          <div class="v" id="totalRevenue">0.00</div>
-        </div>
-        <div class="stat">
-          <div class="k">الربح الصافي</div>
-          <div class="v" id="netProfit">0.00</div>
-        </div>
-        <div class="stat">
-          <div class="k">هامش الربح</div>
-          <div class="v" id="margin">0%</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>سجل الدفعات المحفوظة</strong>
-        <button class="del" onclick="clearHistory()">مسح السجل</button>
-      </div>
-      <div id="history"><div class="muted">لا توجد دفعات محفوظة بعد.</div></div>
-    </div>
+  <h1 id="status">الفلاش مطفأ</h1>
+  <div class="note">
+    ملاحظة: متصفح الآيفون لا يفتح فلاش الكاميرا الخلفي من الويب، لذلك هذا الوضع يضيء الشاشة بالكامل كبديل بصري.
+  </div>
+  <div class="btns">
+    <button class="toggle" onclick="toggleTorch()">تشغيل / إطفاء</button>
+    <button class="strobe" onclick="toggleStrobe()">وميض (Strobe)</button>
   </div>
 
   <script>
-    const STATE_KEY = 'profitCalcState_v1';
-    const HIST_KEY = 'profitCalcHistory_v1';
-    const ids = ['batchName', 'qty', 'currency', 'rawCost', 'pkgCost', 'extraCost', 'unitPrice'];
+    let on = false;
+    let timer = null;
 
-    function num(id) {
-      const v = parseFloat(document.getElementById(id).value);
-      return Number.isFinite(v) && v >= 0 ? v : 0;
+    function setTorch(state) {
+      on = state;
+      document.body.classList.toggle('torch-on', on);
+      document.getElementById('status').textContent = on ? 'الإضاءة شغالة' : 'الفلاش مطفأ';
     }
 
-    function fmt(val, cur) {
-      return `${val.toFixed(2)} ${cur}`;
+    function toggleTorch() {
+      stopStrobe();
+      setTorch(!on);
     }
 
-    function compute() {
-      const cur = document.getElementById('currency').value;
-      const qty = num('qty');
-      const totalCost = num('rawCost') + num('pkgCost') + num('extraCost');
-      const revenue = qty * num('unitPrice');
-      const profit = revenue - totalCost;
-      const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
-
-      document.getElementById('totalCost').textContent = fmt(totalCost, cur);
-      document.getElementById('totalRevenue').textContent = fmt(revenue, cur);
-
-      const profitEl = document.getElementById('netProfit');
-      profitEl.textContent = fmt(profit, cur);
-      profitEl.className = 'v ' + (profit >= 0 ? 'pos' : 'neg');
-
-      document.getElementById('margin').textContent = `${margin.toFixed(1)}%`;
-
-      const state = {};
-      ids.forEach(id => state[id] = document.getElementById(id).value);
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-
-      return { name: document.getElementById('batchName').value.trim() || 'دفعة بدون اسم', qty, cur, totalCost, revenue, profit };
-    }
-
-    function saveBatch() {
-      const data = compute();
-      const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-      list.unshift({ ...data, id: Date.now(), date: new Date().toLocaleDateString('ar') });
-      localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30)));
-      renderHistory();
-    }
-
-    function deleteBatch(id) {
-      const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter(x => x.id !== id);
-      localStorage.setItem(HIST_KEY, JSON.stringify(list));
-      renderHistory();
-    }
-
-    function clearHistory() {
-      localStorage.removeItem(HIST_KEY);
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const box = document.getElementById('history');
-      const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-      if (!list.length) {
-        box.innerHTML = '<div class="muted">لا توجد دفعات محفوظة بعد.</div>';
+    function toggleStrobe() {
+      if (timer) {
+        stopStrobe();
+        setTorch(false);
         return;
       }
-      box.innerHTML = list.map(item => `
-        <div class="log-item">
-          <div>
-            <div><strong>${escapeHtml(item.name)}</strong> <span class="muted">(${item.qty} وحدة)</span></div>
-            <div class="muted">تكلفة: ${fmt(item.totalCost, item.cur)} · ربح: <span class="${item.profit >= 0 ? 'pos' : 'neg'}">${fmt(item.profit, item.cur)}</span> · ${item.date}</div>
-          </div>
-          <button class="del" onclick="deleteBatch(${item.id})">حذف</button>
-        </div>
-      `).join('');
+      timer = setInterval(() => setTorch(!on), 220);
+      document.getElementById('status').textContent = 'وضع الوميض شغال';
     }
 
-    function resetInputs() {
-      document.getElementById('batchName').value = '';
-      document.getElementById('qty').value = '100';
-      document.getElementById('rawCost').value = '0';
-      document.getElementById('pkgCost').value = '0';
-      document.getElementById('extraCost').value = '0';
-      document.getElementById('unitPrice').value = '0';
-      compute();
+    function stopStrobe() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
     }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    (function init() {
-      const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-      if (saved) ids.forEach(id => { if (saved[id] !== undefined) document.getElementById(id).value = saved[id]; });
-      ids.forEach(id => document.getElementById(id).addEventListener('input', compute));
-      compute();
-      renderHistory();
-    })();
   </script>
 </body>
 </html>
