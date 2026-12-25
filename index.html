@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عداد سريع</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px; background: #f5f5f5; }
+    .num { font-size: 64px; margin: 24px 0; font-weight: bold; }
+    button { font-size: 22px; padding: 14px 28px; margin: 6px; border: 0; border-radius: 12px; cursor: pointer; }
+    .add { background: #16a34a; color: #fff; }
+    .reset { background: #e5e7eb; color: #111; }
+  </style>
+</head>
+<body>
+  <h2>عداد سريع</h2>
+  <div class="num" id="count">0</div>
+  <button class="add" onclick="change(1)">+1</button>
+  <button class="reset" onclick="resetCount()">تصفير</button>
+
+  <script>
+    let count = Number(localStorage.getItem('myCount') || 0);
+    const el = document.getElementById('count');
+    el.textContent = count;
+
+    function change(n) {
+      count += n;
+      localStorage.setItem('myCount', count);
+      el.textContent = count;
+    }
+    function resetCount() {
+      count = 0;
+      localStorage.setItem('myCount', 0);
+      el.textContent = 0;
+    }
+  </script>
+</body>
+</html>
